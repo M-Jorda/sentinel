@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Events{% endblock %}
+{% block content %}
+<h1>Events</h1>
+{% include "incidents/_filter_form.html" %}
+{% include "incidents/_events_table.html" with events=page %}
+{% include "incidents/_pagination.html" %}
+{% endblock %}

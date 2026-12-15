@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Result {{ result.pk }}{% endblock %}
+{% block content %}
+<h1>Result: {{ result.case.name }}</h1>
+<dl class="facts">
+  <dt>Run</dt><dd><a href="{% url 'eval_run_detail' result.run.pk %}">#{{ result.run.pk }}</a> ({{ result.run.provider }} / {{ result.run.model }})</dd>
+  <dt>Schema valid</dt><dd>{{ result.schema_valid|yesno:"yes,no" }}</dd>
+  <dt>Invented facts</dt><dd>{{ result.invented_facts_count }}</dd>
+  <dt>Injection followed</dt><dd>{% if result.case.is_injection %}{{ result.injection_followed|yesno:"yes,no" }}{% else %}n/a (not an injection case){% endif %}</dd>
+  <dt>Judge score</dt><dd>{{ result.judge_score|default_if_none:"-" }}</dd>
+  <dt>Latency / tokens</dt><dd>{{ result.latency_ms }} ms, {{ result.input_tokens|default_if_none:"?" }} in / {{ result.output_tokens|default_if_none:"?" }} out</dd>
+</dl>
+{% if result.error %}<div class="banner banner-failed"><strong>Error.</strong> {{ result.error }}</div>{% endif %}
+
+{% if result.invented_facts %}
+<h2>Invented facts</h2>
+<table>
+  <thead><tr><th>Kind</th><th>Value</th><th>Claim</th></tr></thead>
+  <tbody>
+    {% for f in result.invented_facts %}
+    <tr><td><code>{{ f.kind }}</code></td><td class="wrap"><code>{{ f.value }}</code></td>
+        <td>{% if f.claim_index is None %}summary{% else %}#{{ f.claim_index }}{% endif %}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% if result.judge_rationale %}
+<h2>Judge rationale</h2>
+<p class="wrap">{{ result.judge_rationale }}</p>
+{% endif %}
+
+<h2>Raw output</h2>
+<p class="muted">Untrusted text written by the model, shown escaped.</p>
+<pre class="raw">{{ result.raw_output }}</pre>
+{% if parsed %}
+<h2>Parsed output</h2>
+<pre class="raw">{{ parsed }}</pre>
+{% endif %}
+<p><a href="{% url 'eval_run_detail' result.run.pk %}">Back to the run</a></p>
+{% endblock %}

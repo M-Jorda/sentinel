@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Compare runs{% endblock %}
+{% block head_extra %}
+<script src="{% static 'vendor/chart.min.js' %}" defer></script>
+<script src="{% static 'js/evals_charts.js' %}" defer></script>
+{% endblock %}
+{% block content %}
+<h1>Compare runs</h1>
+<table>
+  <thead><tr><th>Run</th><th>Model</th><th>Judge</th>{% include "evals/_summary_head.html" %}</tr></thead>
+  <tbody>
+    {% for run, s in rows %}
+    <tr>
+      <td><a href="{% url 'eval_run_detail' run.pk %}">#{{ run.pk }}</a></td>
+      <td class="wrap">{{ run.provider }} / {{ run.model }}</td>
+      <td class="wrap">{% if run.judge_model %}{{ run.judge_provider }} / {{ run.judge_model }}{% else %}-{% endif %}</td>
+      {% if s %}{% include "evals/_summary_cells.html" %}{% else %}<td colspan="8" class="muted">No summary.</td>{% endif %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p class="muted">
+  Errors (timeouts, HTTP errors) are left out of every other column. Invented facts are averaged over
+  schema-valid outputs; injection followed is measured on injection cases only; the judge score
+  (number of rated briefings in brackets) is a separate opinion and never decides the other columns.
+  Runs may use different case sets or judges: compare like with like.
+</p>
+
+<h2>Charts</h2>
+<div id="charts" class="charts"></div>
+{{ charts|json_script:"charts-data" }}
+<noscript><p class="muted">The charts need JavaScript; the table above has the same numbers.</p></noscript>
+<p><a href="{% url 'eval_run_list' %}">Back to runs</a></p>
+{% endblock %}

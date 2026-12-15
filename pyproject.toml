@@ -1,0 +1,21 @@
+# Tool configuration only. Dependencies live in requirements*.txt.
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",  # pycodestyle
+    "F",       # pyflakes: unused imports, undefined names
+    "I",       # import sorting
+    "B",       # bugbear: likely bugs
+    "UP",      # pyupgrade: modern syntax for the target Python
+    "DJ",      # Django-specific rules
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "sentinel.settings"
+testpaths = ["tests"]
+addopts = "-ra"

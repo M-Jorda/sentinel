@@ -1,0 +1,56 @@
+# Development stack. Start with `make up` (or `make up GPU=1` to give Ollama the GPU).
+
+# Shared config for the two services that run our Django code.
+# `&app` defines a YAML anchor; `<<: *app` merges it into a service.
+x-app: &app
+  build: .
+  env_file: .env
+  volumes:
+    # Bind mount: code changes are visible without rebuilding.
+    # media/ lives here too, so `web` and `worker` see the same uploaded files.
+    - .:/app
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  web:
+    <<: *app
+    command: sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "8000:8000"
+
+  worker:
+    <<: *app
+    command: celery -A sentinel worker --loglevel=info
+
+  db:
+    image: postgres:16-alpine
+    env_file: .env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  ollama:
+    image: ollama/ollama:0.40.21
+    volumes:
+      # Downloaded models survive container restarts.
+      - ollama:/root/.ollama
+
+volumes:
+  pgdata:
+  ollama:

@@ -1,0 +1,7 @@
+# Runtime dependencies. Direct dependencies only, pinned to exact versions.
+Django==5.2.20
+psycopg[binary]==3.3.9
+celery[redis]==5.7.0
+redis==8.2.0
+httpx==0.29.0
+pydantic==2.14.4

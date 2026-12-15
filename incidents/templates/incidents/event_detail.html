@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Event {{ event.pk }}{% endblock %}
+{% block content %}
+<h1>Event {{ event.pk }}</h1>
+<dl class="facts">
+  <dt>Time</dt><dd>{{ event.timestamp|date:"Y-m-d H:i:s" }} UTC</dd>
+  <dt>Type</dt><dd>{{ event.get_event_type_display }}</dd>
+  <dt>IP</dt><dd><a href="{% url 'event_list' %}?ip={{ event.source_ip|urlencode }}">{{ event.source_ip }}</a></dd>
+  <dt>Username</dt><dd class="wrap">{{ event.username|default:"-" }}</dd>
+  {% if event.method or event.path %}
+  <dt>Request</dt><dd class="wrap">{{ event.method }} {{ event.path }}</dd>
+  <dt>Status</dt><dd>{{ event.status_code|default_if_none:"-" }}</dd>
+  <dt>User agent</dt><dd class="wrap">{{ event.user_agent|default:"-" }}</dd>
+  {% endif %}
+  <dt>Source</dt><dd><a href="{% url 'source_detail' event.source.pk %}">{{ event.source.name }}</a>, line {{ event.line_number }}</dd>
+</dl>
+<h2>Raw line</h2>
+<pre class="raw">{{ event.raw_line }}</pre>
+<h2>Detections</h2>
+<ul>
+  {% for d in detections %}
+  <li><a href="{% url 'detection_detail' d.pk %}">{{ d.get_kind_display }}</a> from {{ d.source_ip }}</li>
+  {% empty %}
+  <li class="muted">This event is not part of any detection.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

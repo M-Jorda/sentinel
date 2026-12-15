@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ source.name }}{% endblock %}
+{% block head_extra %}
+{# Reload every 3 seconds while the worker is still busy with this file. #}
+{% if source.status == "pending" or source.status == "parsing" %}<meta http-equiv="refresh" content="3">{% endif %}
+{% endblock %}
+{% block content %}
+<h1>{{ source.name }}</h1>
+<dl class="facts">
+  <dt>Kind</dt><dd>{{ source.get_kind_display }}</dd>
+  <dt>Year</dt><dd>{{ source.year }}</dd>
+  <dt>Status</dt><dd><span class="badge status-{{ source.status }}">{{ source.get_status_display }}</span></dd>
+  <dt>Lines</dt><dd>{{ source.total_lines }} ({{ source.parsed_count }} parsed, {{ source.skipped_count }} skipped)</dd>
+  <dt>Uploaded</dt><dd>{{ source.created_at|date:"Y-m-d H:i:s" }} UTC</dd>
+</dl>
+{% if source.error_message %}<p class="message error">{{ source.error_message }}</p>{% endif %}
+<p><a href="{% url 'event_list' %}?source={{ source.pk }}">Browse the events of this source</a></p>
+
+<h2>Detections</h2>
+<table>
+  <thead><tr><th>Kind</th><th>Severity</th><th>IP</th><th>Events</th><th>Window (UTC)</th></tr></thead>
+  <tbody>
+    {% for d in detections %}
+    <tr>
+      <td><a href="{% url 'detection_detail' d.pk %}">{{ d.get_kind_display }}</a></td>
+      <td><span class="badge severity-{{ d.severity }}">{{ d.get_severity_display }}</span></td>
+      <td>{{ d.source_ip }}</td>
+      <td>{{ d.event_count }}</td>
+      <td>{{ d.window_start|date:"Y-m-d H:i:s" }} to {{ d.window_end|date:"H:i:s" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" class="muted">
+      {% if source.status == "done" %}Nothing suspicious detected.{% else %}No detection yet.{% endif %}
+    </td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

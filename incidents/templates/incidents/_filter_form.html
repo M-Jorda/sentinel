@@ -1,0 +1,15 @@
+{# Renders a GET filter form: every field with its label and errors. #}
+<form method="get" class="filters">
+  {{ form.non_field_errors }}
+  {% for field in form %}
+  <div class="filter">
+    {{ field.label_tag }}
+    {{ field }}
+    {{ field.errors }}
+  </div>
+  {% endfor %}
+  <div class="filter">
+    <button type="submit">Filter</button>
+    <a href="?">Reset</a>
+  </div>
+</form>

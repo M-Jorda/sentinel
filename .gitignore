@@ -1,0 +1,17 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Runtime data
+media/
+staticfiles/
+
+# Local databases
+*.sqlite
+*.sqlite3

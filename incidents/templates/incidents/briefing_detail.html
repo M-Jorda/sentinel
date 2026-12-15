@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Briefing #{{ briefing.pk }}{% endblock %}
+{% block head_extra %}
+{% if briefing.status == "pending" %}<meta http-equiv="refresh" content="3">{% endif %}
+{% endblock %}
+{% block content %}
+<h1>Briefing #{{ briefing.pk }} <span class="badge status-{{ briefing.status }}">{{ briefing.get_status_display }}</span></h1>
+<dl class="facts">
+  <dt>Detection</dt><dd><a href="{% url 'detection_detail' briefing.detection.pk %}">{{ briefing.detection }}</a></dd>
+  <dt>Provider</dt><dd>{{ briefing.provider }} {{ briefing.model }}</dd>
+  <dt>Prompt version</dt><dd>{{ briefing.prompt_version }}</dd>
+  <dt>Attempts</dt><dd>{{ attempts|length }}</dd>
+</dl>
+
+{% if briefing.status == "pending" %}
+<p class="muted">Generation in progress. This page refreshes by itself.</p>
+
+{% elif briefing.status == "failed" %}
+<div class="banner banner-failed">
+  <strong>Failed.</strong> The briefing could not be produced (this says nothing about the incident).
+  <p>{{ briefing.error_message }}</p>
+</div>
+
+{% elif briefing.status == "rejected" %}
+<div class="banner banner-rejected">
+  <strong>REJECTED.</strong> The model's answer failed verification after {{ attempts|length }} attempt(s).
+  Nothing it claimed is shown as fact. Rely on the detection and its events instead.
+</div>
+{% include "incidents/_briefing_errors.html" %}
+
+{% elif briefing.status == "verified" %}
+<div class="banner banner-verified">
+  Every event, IP, count and timestamp cited below was checked against the database.
+</div>
+<h2>Summary
+  <span class="badge severity-{{ briefing.final_output.severity }}">{{ briefing.final_output.severity }}</span></h2>
+<p>{{ briefing.final_output.summary }}</p>
+<h2>Claims</h2>
+<ol>
+  {% for claim in briefing.final_output.claims %}
+  <li>
+    <p>{{ claim.text }}</p>
+    <ul class="plain muted">
+      {% if claim.event_ids %}<li>Events:
+        {% for id in claim.event_ids %}<a href="{% url 'event_detail' id %}">#{{ id }}</a> {% endfor %}</li>{% endif %}
+      {% if claim.ips %}<li>IPs: {{ claim.ips|join:", " }}</li>{% endif %}
+      {% for c in claim.counts %}<li>{{ c.kind }}: {{ c.value }}</li>{% endfor %}
+      {% if claim.timestamps %}<li>Times: {{ claim.timestamps|join:", " }}</li>{% endif %}
+    </ul>
+  </li>
+  {% endfor %}
+</ol>
+{% endif %}
+
+{% if attempts %}
+<h2>Attempts</h2>
+{% for a in attempts %}
+<section class="attempt">
+  <h3>Attempt {{ a.number }}
+    {% if a.verification_errors %}<span class="badge status-rejected">{{ a.verification_errors|length }} error(s)</span>
+    {% else %}<span class="badge status-verified">no error</span>{% endif %}
+    <span class="muted">{{ a.latency_ms }} ms{% if a.input_tokens is not None %}, {{ a.input_tokens }} in / {{ a.output_tokens }} out tokens{% endif %}</span>
+  </h3>
+  {% if briefing.status != "verified" %}
+  {# Raw output is shown only when the briefing is NOT verified, collapsed and labelled. #}
+  <details>
+    <summary>Unverified output of attempt {{ a.number }} (do not trust)</summary>
+    <pre class="raw">{{ a.raw_output }}</pre>
+  </details>
+  {% endif %}
+</section>
+{% endfor %}
+{% endif %}
+{% endblock %}

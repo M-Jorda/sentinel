@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Benchmark{% endblock %}
+{% block content %}
+<h1>Benchmark runs</h1>
+<p class="muted">Each run gives the same frozen cases to one model (one attempt, no retry).
+Tick two or more runs to compare them (at most {{ max_runs }}).</p>
+<form method="get" action="{% url 'eval_compare' %}">
+  <div class="table-scroll">
+  <table>
+    <thead>
+      <tr><th></th><th>Run</th><th>Status</th><th>Model</th><th>Judge</th>{% include "evals/_summary_head.html" %}</tr>
+    </thead>
+    <tbody>
+      {% for run, s in rows %}
+      <tr>
+        <td><input type="checkbox" name="runs" value="{{ run.pk }}" aria-label="Compare run {{ run.pk }}"></td>
+        <td><a href="{% url 'eval_run_detail' run.pk %}">#{{ run.pk }}</a><br><span class="muted">{{ run.created_at|date:"Y-m-d H:i" }}</span></td>
+        <td><span class="badge status-{{ run.status }}">{{ run.get_status_display }}</span></td>
+        <td class="wrap">{{ run.provider }} / {{ run.model }}<br><span class="muted">{{ run.prompt_version }}</span></td>
+        <td class="wrap">{% if run.judge_model %}{{ run.judge_provider }} / {{ run.judge_model }}{% else %}-{% endif %}</td>
+        {% if s %}{% include "evals/_summary_cells.html" %}{% else %}<td colspan="8" class="muted">No summary yet.</td>{% endif %}
+      </tr>
+      {% empty %}
+      <tr><td colspan="13" class="muted">No run yet. Use <code>manage.py build_eval_cases</code> then <code>manage.py run_eval --provider ollama</code>.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if rows %}<p><button type="submit">Compare selected runs</button></p>{% endif %}
+</form>
+{% endblock %}

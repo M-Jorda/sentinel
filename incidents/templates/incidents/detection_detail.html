@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ detection.get_kind_display }}{% endblock %}
+{% block content %}
+<h1>{{ detection.get_kind_display }}</h1>
+<dl class="facts">
+  <dt>IP</dt><dd><a href="{% url 'event_list' %}?ip={{ detection.source_ip|urlencode }}">{{ detection.source_ip }}</a></dd>
+  <dt>Severity</dt><dd><span class="badge severity-{{ detection.severity }}">{{ detection.get_severity_display }}</span></dd>
+  <dt>Window</dt><dd>{{ detection.window_start|date:"Y-m-d H:i:s" }} to {{ detection.window_end|date:"Y-m-d H:i:s" }} UTC</dd>
+  <dt>Events</dt><dd>{{ detection.event_count }}</dd>
+  <dt>Source</dt><dd><a href="{% url 'source_detail' detection.source.pk %}">{{ detection.source.name }}</a></dd>
+  <dt>Details</dt>
+  <dd>
+    <ul class="plain">
+      {% for key, value in detection.details.items %}<li><code>{{ key }}</code>: {{ value }}</li>{% endfor %}
+    </ul>
+  </dd>
+</dl>
+<h2>Briefing</h2>
+<form method="post" action="{% url 'briefing_create' detection.pk %}" class="inline-form">
+  {% csrf_token %}
+  {{ briefing_form.provider }}
+  <button type="submit">Generate briefing</button>
+</form>
+{% if briefings %}
+<ul class="plain">
+  {% for b in briefings %}
+  <li><a href="{% url 'briefing_detail' b.pk %}">Briefing #{{ b.pk }}</a>
+    <span class="badge status-{{ b.status }}">{{ b.get_status_display }}</span>
+    <span class="muted">{{ b.provider }} {{ b.created_at|date:"Y-m-d H:i" }}</span></li>
+  {% endfor %}
+</ul>
+{% endif %}
+<h2>Triggering events</h2>
+{% if events_total > events_shown_max %}
+<p class="muted">Showing the first {{ events_shown_max }} of {{ events_total }} events.</p>
+{% endif %}
+{% include "incidents/_events_table.html" %}
+{% endblock %}

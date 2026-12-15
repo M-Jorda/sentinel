@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Detections{% endblock %}
+{% block content %}
+<h1>Detections</h1>
+{% include "incidents/_filter_form.html" %}
+<table>
+  <thead>
+    <tr><th>Kind</th><th>Severity</th><th>IP</th><th>Events</th><th>Window (UTC)</th><th>Source</th></tr>
+  </thead>
+  <tbody>
+    {% for d in page %}
+    <tr>
+      <td><a href="{% url 'detection_detail' d.pk %}">{{ d.get_kind_display }}</a></td>
+      <td><span class="badge severity-{{ d.severity }}">{{ d.get_severity_display }}</span></td>
+      <td><a href="{% url 'event_list' %}?ip={{ d.source_ip|urlencode }}">{{ d.source_ip }}</a></td>
+      <td>{{ d.event_count }}</td>
+      <td>{{ d.window_start|date:"Y-m-d H:i:s" }} to {{ d.window_end|date:"H:i:s" }}</td>
+      <td><a href="{% url 'source_detail' d.source.pk %}">{{ d.source.name }}</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6" class="muted">No detection matches.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% include "incidents/_pagination.html" %}
+{% endblock %}

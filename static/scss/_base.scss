@@ -1,0 +1,99 @@
+/* Sentinel: minimal, system fonts, no framework. */
+:root {
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --text: #1c2430;
+  --muted: #6b7686;
+  --line: #dde1e7;
+  --accent: #1f5fbf;
+  --danger: #b3261e;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+a { color: var(--accent); }
+h1 { font-size: 1.6rem; margin: 0 0 1rem; }
+h2 { font-size: 1.15rem; margin: 2rem 0 0.75rem; }
+main { max-width: 1200px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+code, pre { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: 0.9em; }
+.muted { color: var(--muted); }
+.wrap { overflow-wrap: anywhere; }  /* hostile values can be very long */
+
+.topbar {
+  display: flex; align-items: center; gap: 1.5rem;
+  padding: 0.6rem 1rem; background: #131a24; color: #fff;
+}
+.topbar a { color: #dbe4f0; text-decoration: none; }
+.topbar a:hover { color: #fff; }
+.topbar .brand { font-weight: 700; letter-spacing: 0.04em; color: #fff; }
+.topbar nav { display: flex; gap: 1rem; flex: 1; }
+.logout { display: flex; align-items: center; gap: 0.75rem; margin: 0; }
+
+button, .button {
+  display: inline-block; padding: 0.4rem 0.9rem; border: 0; border-radius: 4px;
+  background: var(--accent); color: #fff; font: inherit; cursor: pointer; text-decoration: none;
+}
+button.link-button { background: none; color: #dbe4f0; padding: 0; text-decoration: underline; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 1rem 1.25rem; }
+.narrow { max-width: 520px; }
+input[type=text], input[type=password], input[type=number], input[type=file],
+input[type=datetime-local], select {
+  width: 100%; padding: 0.35rem 0.5rem; border: 1px solid var(--line); border-radius: 4px; font: inherit;
+}
+label { display: block; font-weight: 600; margin-bottom: 0.15rem; }
+.errorlist { margin: 0.25rem 0; padding: 0; list-style: none; color: var(--danger); }
+
+table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); }
+th, td { padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: #eef1f5; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.03em; }
+
+.filters {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem;
+  align-items: end; margin-bottom: 1rem; padding: 1rem; background: var(--card);
+  border: 1px solid var(--line); border-radius: 6px;
+}
+
+.pagination { display: flex; gap: 1rem; align-items: center; margin: 1rem 0; }
+
+.facts { display: grid; grid-template-columns: 9rem 1fr; gap: 0.35rem 1rem; margin: 0 0 1rem; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; }
+.plain { list-style: none; margin: 0; padding: 0; }
+pre.raw {
+  background: #131a24; color: #e6edf5; padding: 0.75rem 1rem; border-radius: 6px;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+
+.badge { display: inline-block; padding: 0.05rem 0.5rem; border-radius: 999px; font-size: 0.8rem; background: #e3e7ed; }
+.status-done { background: #d7f0dd; }
+.status-failed { background: #f6d5d2; color: var(--danger); }
+.status-parsing, .status-pending { background: #fdeccb; }
+.severity-low { background: #e3e7ed; }
+.severity-medium { background: #fdeccb; }
+.severity-high { background: #f9c9c4; }
+.severity-critical { background: var(--danger); color: #fff; }
+
+.messages { list-style: none; padding: 0; margin: 0 0 1rem; }
+.message { padding: 0.6rem 0.9rem; border-radius: 4px; background: #dfe9f8; }
+.message.success { background: #d7f0dd; }
+.message.error { background: #f6d5d2; color: var(--danger); }
+
+/* Briefings */
+.status-verified { background: #d7f0dd; }
+.status-rejected { background: var(--danger); color: #fff; }
+.banner { padding: 0.8rem 1rem; border-radius: 6px; margin: 1rem 0; border: 1px solid var(--line); }
+.banner-verified { background: #e6f5ea; }
+.banner-rejected { background: #f9d9d6; border-color: var(--danger); font-size: 1.05rem; }
+.banner-failed { background: #fdeccb; }
+.attempt { margin: 0.5rem 0 1rem; }
+details { margin: 0.5rem 0; }
+details summary { cursor: pointer; color: var(--muted); }
+.inline-form { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1rem; }

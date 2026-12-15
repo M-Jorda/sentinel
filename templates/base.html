@@ -1,0 +1,38 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Sentinel{% endblock %} - Sentinel</title>
+  <link rel="stylesheet" href="{% static 'css/sentinel.css' %}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{% url 'source_list' %}">Sentinel</a>
+    {% if user.is_authenticated %}
+    <nav>
+      <a href="{% url 'source_list' %}">Sources</a>
+      <a href="{% url 'upload' %}">Upload</a>
+      <a href="{% url 'event_list' %}">Events</a>
+      <a href="{% url 'detection_list' %}">Detections</a>
+      <a href="{% url 'briefing_list' %}">Briefings</a>
+      <a href="{% url 'eval_run_list' %}">Benchmark</a>
+    </nav>
+    <form class="logout" method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <span class="muted">{{ user.get_username }}</span>
+      <button type="submit" class="link-button">Log out</button>
+    </form>
+    {% endif %}
+  </header>
+  <main>
+    {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}<li class="message {{ message.tags }}">{{ message }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

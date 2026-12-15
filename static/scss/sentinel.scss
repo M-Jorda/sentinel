@@ -1,0 +1,4 @@
+// Entry point: `make scss` compiles this file to static/css/sentinel.css (committed).
+// @import (not @use): libsass, the compiler used here, does not support @use.
+@import "base";
+@import "evals";

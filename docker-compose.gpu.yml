@@ -1,0 +1,12 @@
+# Optional override: gives the Ollama container access to an NVIDIA GPU.
+# Used by `make up GPU=1`. Requires the NVIDIA Container Toolkit
+# (included with Docker Desktop on WSL2).
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

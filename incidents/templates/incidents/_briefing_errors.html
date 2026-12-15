@@ -1,0 +1,18 @@
+{% for a in attempts %}
+{% if a.verification_errors %}
+<h2>Verification errors, attempt {{ a.number }}</h2>
+<table>
+  <thead><tr><th>Code</th><th>Claim</th><th>Problem</th><th>Offending value</th></tr></thead>
+  <tbody>
+    {% for e in a.verification_errors %}
+    <tr>
+      <td><code>{{ e.code }}</code></td>
+      <td>{% if e.claim_index is None %}-{% else %}#{{ e.claim_index }}{% endif %}</td>
+      <td>{{ e.message }}</td>
+      <td><code>{{ e.value }}</code></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endfor %}

@@ -1,0 +1,6 @@
+{# `querystring` holds the active filters without `page`; it is auto-escaped. #}
+<nav class="pagination" aria-label="Pagination">
+  {% if page.has_previous %}<a href="?{{ querystring }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}
+  <span>Page {{ page.number }} of {{ page.paginator.num_pages }} ({{ page.paginator.count }} total)</span>
+  {% if page.has_next %}<a href="?{{ querystring }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}
+</nav>

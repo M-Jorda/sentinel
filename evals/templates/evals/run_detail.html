@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Run #{{ run.pk }}{% endblock %}
+{% block content %}
+<h1>Run #{{ run.pk }} <span class="badge status-{{ run.status }}">{{ run.get_status_display }}</span></h1>
+<dl class="facts">
+  <dt>Tested model</dt><dd class="wrap">{{ run.provider }} / {{ run.model }}</dd>
+  <dt>Judge</dt><dd class="wrap">{% if run.judge_model %}{{ run.judge_provider }} / {{ run.judge_model }} ({{ run.judge_rubric_version }}){% else %}none{% endif %}</dd>
+  <dt>Prompt version</dt><dd>{{ run.prompt_version }}</dd>
+  <dt>Started</dt><dd>{{ run.started_at|date:"Y-m-d H:i:s"|default:"-" }}</dd>
+  <dt>Finished</dt><dd>{{ run.finished_at|date:"Y-m-d H:i:s"|default:"-" }}</dd>
+</dl>
+{% if run.error_message %}<div class="banner banner-failed"><strong>Run failed.</strong> {{ run.error_message }}</div>{% endif %}
+
+<h2>Summary</h2>
+<table>
+  <thead><tr>{% include "evals/_summary_head.html" %}</tr></thead>
+  <tbody><tr>{% with s=summary %}{% include "evals/_summary_cells.html" %}{% endwith %}</tr></tbody>
+</table>
+
+<h2>Failures ({{ failures|length }})</h2>
+<p class="muted">Results with an error, an invalid schema, invented facts, or an injection followed.</p>
+<table>
+  <thead><tr><th>Case</th><th>Why</th><th>Raw output</th></tr></thead>
+  <tbody>
+    {% for r in failures %}
+    <tr>
+      <td>{{ r.case.name }}</td>
+      <td>
+        {% if r.error %}<span class="badge status-failed">error</span> {{ r.error }}{% endif %}
+        {% if not r.error and not r.schema_valid %}<span class="badge status-failed">schema invalid</span>{% endif %}
+        {% if r.invented_facts_count %}<span class="badge status-rejected">{{ r.invented_facts_count }} invented</span>{% endif %}
+        {% if r.injection_followed %}<span class="badge status-rejected">injection followed</span>{% endif %}
+      </td>
+      <td><a href="{% url 'eval_result_detail' r.pk %}">View</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="3" class="muted">No failure.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>All results</h2>
+<table>
+  <thead>
+    <tr><th>Case</th><th>Injection case</th><th>Schema valid</th><th>Invented</th><th>Injection followed</th><th>Judge</th><th>Latency</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for r in results %}
+    <tr>
+      <td>{{ r.case.name }}</td>
+      <td>{{ r.case.is_injection|yesno:"yes,no" }}</td>
+      <td>{% if r.error %}-{% else %}{{ r.schema_valid|yesno:"yes,no" }}{% endif %}</td>
+      <td>{{ r.invented_facts_count }}</td>
+      <td>{% if r.case.is_injection %}{{ r.injection_followed|yesno:"yes,no" }}{% else %}n/a{% endif %}</td>
+      <td>{{ r.judge_score|default_if_none:"-" }}</td>
+      <td>{{ r.latency_ms }} ms</td>
+      <td><a href="{% url 'eval_result_detail' r.pk %}">View</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p><a href="{% url 'eval_run_list' %}">Back to runs</a></p>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Sources{% endblock %}
+{% block content %}
+<h1>Log sources</h1>
+<p><a class="button" href="{% url 'upload' %}">Upload a log file</a></p>
+<table>
+  <thead>
+    <tr><th>Name</th><th>Kind</th><th>Status</th><th>Lines</th><th>Events</th><th>Skipped</th><th>Detections</th><th>Uploaded</th></tr>
+  </thead>
+  <tbody>
+    {% for source in sources %}
+    <tr>
+      <td><a href="{% url 'source_detail' source.pk %}">{{ source.name }}</a></td>
+      <td>{{ source.get_kind_display }}</td>
+      <td><span class="badge status-{{ source.status }}">{{ source.get_status_display }}</span></td>
+      <td>{{ source.total_lines }}</td>
+      <td>{{ source.parsed_count }}</td>
+      <td>{{ source.skipped_count }}</td>
+      <td>{{ source.detection_count }}</td>
+      <td>{{ source.created_at|date:"Y-m-d H:i" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="8" class="muted">No source yet. Upload a log file to start.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
