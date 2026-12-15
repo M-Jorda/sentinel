@@ -2,7 +2,16 @@
 
 Detect suspicious activity in server logs, have an LLM write an incident briefing, and
 **verify every fact in that briefing against the database** before showing it. A second part
-benchmarks local and cloud models on that task.
+benchmarks local models on that task.
+
+**Results at a glance**
+
+- **485 tests passing** (real PostgreSQL and Redis, LLM mocked); ruff and bandit clean.
+- **Real runs with two 3B models on CPU:** 2 of 6 briefings verified, 4 rejected by the verifier.
+  No invented IP, event ID, count or timestamp reached the user as a fact.
+- **Prompt injection:** payloads in SSH usernames and HTTP user-agents stayed data and triggered no detection.
+- Details in [How I verified it works](#how-i-verified-it-works), [Known limits](#known-limits) and
+  [A real failure hit during this build](#a-real-failure-hit-during-this-build).
 
 Everything below was run for real on one machine (16 logical CPU cores, 9 GB RAM, no GPU,
 Docker on WSL2) with two small local models. Numbers come from that run; where something was
@@ -270,10 +279,10 @@ numbers and the chart JSON is present in the HTML of the comparison page; the ch
 ## A real failure hit during this build
 
 In the first real briefing run, two of the first three briefings ended `failed` with
-`ollama: timeout after 120.0s`. Everything passed in the 479 mocked tests, but a real 3B model on CPU
-needed about 60 s just to read the roughly 2000-token prompt (about 37 tokens/s), then more to generate, so
-120 s was too short, and a timed-out call cannot be retried usefully. The fix: the default timeout is now
-600 s (`sentinel/settings.py`, `llm/base.py`, `.env.example`), with a regression test
+`ollama: timeout after 120.0s`. Everything passed in the 479 mocked tests the suite had at the time, but a
+real 3B model on CPU needed about 60 s just to read the roughly 2000-token prompt (about 37 tokens/s), then
+more to generate, so 120 s was too short, and a timed-out call cannot be retried usefully. The fix: the
+default timeout is now 600 s (`sentinel/settings.py`, `llm/base.py`, `.env.example`), with a regression test
 (`tests/llm/test_llm_registry.py::test_default_timeout_is_long_enough_for_cpu_inference`) that evaluates
 the settings file with the variable unset. After the fix the same detection produced a verified briefing
 in 188 s. The verifier itself was not touched: the remaining rejections are the model's errors.
@@ -283,13 +292,13 @@ hard-coded passwords (false positives, silenced with a justified `# nosec` comme
 
 ## Provenance
 
-This project was **built with Claude Code**. AI agents implemented the code, including the parsers, the
-detection rules, the verifier and the deterministic scoring. The author defined the architecture, the
-security rules (see `CLAUDE.md`) and the requirements, set the build plan, and directed and reviewed the
-work. The original plan had the author writing the core logic by hand; that is **not** what happened, and
-the files below are being rewritten and reviewed by the author personally.
+I built this project **with Claude Code**. AI agents implemented the code, including the parsers, the
+detection rules, the verifier and the deterministic scoring. I defined the architecture, the security
+rules (see `CLAUDE.md`) and the requirements, set the build plan, and directed and reviewed the work.
+My original plan was to write the core logic by hand; that is **not** what happened, so I am now
+rewriting and reviewing the files below myself.
 
-### Author rewrite status
+### Rewrite status
 
 | File | Role | Status |
 |------|------|--------|
@@ -299,24 +308,11 @@ the files below are being rewritten and reviewed by the author personally.
 | `incidents/verification.py` | briefing verifier | pending |
 | `evals/scoring.py` | deterministic benchmark scoring | pending |
 
-## Why this repository has a single commit
+## Repository history
 
-This public repository contains **one commit on purpose**. The day-to-day history (one commit per build
-phase, plus experiments) lives in a separate private repository.
-
-The reason is secrets. In Git, a secret that was committed once stays readable in the history even after
-the file is deleted or rewritten in a later commit. Publishing the full history would mean trusting that
-no commit, ever, contained a key, a password or a personal detail. Publishing one commit made from an
-audited snapshot removes that whole class of risk: only what is in the files you see here is public.
-
-What this does and does not do:
-
-- **It does:** keep any old, deleted or experimental content out of the public repository.
-- **It does not:** replace normal hygiene. The snapshot was scanned for secrets before publishing,
-  `.env` and `media/` are git-ignored, `.env.example` holds only placeholders, and CI runs `gitleaks`
-  and `bandit` on every push.
-- **The trade-off:** you cannot read how the project was built step by step. The build plan is in
-  [`PLAN.md`](PLAN.md) and the real build issues are in "A real failure hit during this build".
+This public repository is a single commit made from an audited snapshot, so that no secret or personal
+detail can leak through Git history. The day-to-day history lives in a private repository; the build plan
+is in [`PLAN.md`](PLAN.md) and the real build issues are described above.
 
 ## Stack
 
