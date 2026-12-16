@@ -9,7 +9,7 @@ RUN := $(COMPOSE) run --rm
 # Read OLLAMA_MODEL from .env if present (used by pull-model).
 -include .env
 
-.PHONY: up down build logs migrate shell test lint format security pull-model samples scss
+.PHONY: up down build logs migrate shell test lint format security check pull-model samples scss
 
 # Create .env from the example the first time.
 .env:
@@ -47,6 +47,9 @@ format: .env
 
 security: .env
 	$(RUN) --no-deps web bandit -r sentinel incidents evals scripts -q
+
+# Everything to run before pushing: style, security, then the whole test suite.
+check: lint security test
 
 # Compile static/scss/sentinel.scss to static/css/sentinel.css (commit both).
 scss: .env

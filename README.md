@@ -82,6 +82,7 @@ Open http://localhost:8000/, log in, **Upload** `samples/auth.log` (kind SSH) an
 
 ```bash
 # Tests, lint, security (all in the container; tests use the real PostgreSQL and Redis)
+make check             # lint, security and the whole test suite
 make test              # pytest
 make lint              # ruff check + ruff format --check
 make security          # bandit
