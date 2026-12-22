@@ -56,8 +56,13 @@ class EvalRun(models.Model):
         DONE = "done", "Done"
         FAILED = "failed", "Failed"
 
+    class Mode(models.TextChoices):
+        PIPELINE = "pipeline", "Pipeline"  # one call per case, all the facts in the prompt
+        AGENT = "agent", "Agent"  # the model reads the facts through tools, then answers
+
     provider = models.CharField(max_length=20)
     model = models.CharField(max_length=100)
+    mode = models.CharField(max_length=10, choices=Mode.choices, default=Mode.PIPELINE)
     # The judge is optional. It must be a different model from the tested one (see judge.py).
     judge_provider = models.CharField(max_length=20, blank=True)
     judge_model = models.CharField(max_length=100, blank=True)
@@ -80,7 +85,8 @@ class EvalRun(models.Model):
     @property
     def label(self) -> str:
         """Short name used in tables and charts."""
-        return f"{self.model} (#{self.pk})"
+        suffix = " agent" if self.mode == self.Mode.AGENT else ""
+        return f"{self.model}{suffix} (#{self.pk})"
 
 
 class EvalResult(models.Model):
@@ -105,9 +111,11 @@ class EvalResult(models.Model):
     )
     judge_rationale = models.TextField(blank=True)
 
+    # latency and tokens are summed over every LLM call of the case (several in agent mode).
     latency_ms = models.PositiveIntegerField(default=0)
     input_tokens = models.PositiveIntegerField(null=True, blank=True)
     output_tokens = models.PositiveIntegerField(null=True, blank=True)
+    steps = models.PositiveSmallIntegerField(default=1)  # LLM calls used for this case
     # Infrastructure error (timeout, HTTP error): the case has no verdict, it is not "wrong".
     error = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

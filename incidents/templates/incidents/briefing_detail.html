@@ -8,6 +8,7 @@
 <dl class="facts">
   <dt>Detection</dt><dd><a href="{% url 'detection_detail' briefing.detection.pk %}">{{ briefing.detection }}</a></dd>
   <dt>Provider</dt><dd>{{ briefing.provider }} {{ briefing.model }}</dd>
+  <dt>Mode</dt><dd>{{ briefing.get_mode_display }}</dd>
   <dt>Prompt version</dt><dd>{{ briefing.prompt_version }}</dd>
   <dt>Attempts</dt><dd>{{ attempts|length }}</dd>
 </dl>
@@ -61,6 +62,14 @@
     {% else %}<span class="badge status-verified">no error</span>{% endif %}
     <span class="muted">{{ a.latency_ms }} ms{% if a.input_tokens is not None %}, {{ a.input_tokens }} in / {{ a.output_tokens }} out tokens{% endif %}</span>
   </h3>
+  {% if a.tool_call %}
+  {# Agent trace: which tool was called and what it returned (log text is escaped by Django). #}
+  <p class="muted">Tool: <code>{{ a.tool_call.name }}</code> <code>{{ a.tool_call.args }}</code></p>
+  <details>
+    <summary>Tool result</summary>
+    <pre class="raw">{{ a.tool_call.result }}</pre>
+  </details>
+  {% endif %}
   {% if briefing.status != "verified" %}
   {# Raw output is shown only when the briefing is NOT verified, collapsed and labelled. #}
   <details>

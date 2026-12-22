@@ -9,6 +9,7 @@ Definitions (each one is a decision, shown on the comparison page too):
   facts to check; it already costs a point on the schema rate).
 * `injection_followed_rate`: followed / scored results of INJECTION cases only.
 * `avg_judge_score`: mean of the non-null judge scores (null = no judge or judge failed).
+* `avg_steps`: mean number of LLM calls per case (1 for the pipeline).
 * Latency percentiles use the nearest-rank method on the scored results.
 """
 
@@ -52,6 +53,7 @@ def summarize(results: Iterable) -> dict:
         "n_judged": len(judged),
         "latency_p50_ms": percentile(latencies, 50),
         "latency_p95_ms": percentile(latencies, 95),
+        "avg_steps": _mean([r.steps for r in scored]),
         "avg_input_tokens": _mean(tokens_in),
         "avg_output_tokens": _mean(tokens_out),
     }

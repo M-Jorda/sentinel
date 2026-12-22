@@ -159,8 +159,9 @@ def test_an_ip_of_the_source_that_is_not_the_detection_ip_is_accepted(env, good,
     assert verify_briefing(to_output(good), env.detection) == []
 
 
-def test_severity_higher_than_the_detection_is_accepted(env, good, to_output):
-    good["severity"] = "critical"
+def test_severity_one_level_above_the_detection_is_accepted(env, good, to_output):
+    # The cap (MAX_SEVERITY_UPGRADE = 1) is tested in test_verification_semantic.py.
+    good["severity"] = "high"
     assert verify_briefing(to_output(good), env.detection) == []
 
 

@@ -51,21 +51,41 @@ def format_timestamp(value: datetime) -> str:
     return value.astimezone(UTC).isoformat()
 
 
-def build_facts(detection: Detection) -> dict:
-    """The facts payload of one detection, as a JSON-serialisable dict."""
-    rows = detection_event_rows(detection)  # 1 query
-    events = [
-        {
-            "id": row["id"],
-            "timestamp": format_timestamp(row["timestamp"]),
-            "event_type": row["event_type"],
-            "username": sanitize_text(row["username"], MAX_USERNAME_CHARS),
-            "path": sanitize_text(row["path"], MAX_PATH_CHARS),
-            "status_code": row["status_code"],
-            "user_agent": sanitize_text(row["user_agent"], MAX_USER_AGENT_CHARS),
-        }
-        for row in rows[:MAX_FACT_EVENTS]
-    ]
+def redact_query(path: str) -> str:
+    """Keep the parameter names of a query string, hide their values.
+
+    `/x?token=SECRET&id=1` becomes `/x?token=[redacted]&id=[redacted]`. The names still show
+    what a scanner tried; the values (tokens, passwords) never reach an LLM provider or the
+    stored prompts.
+    """
+    base, separator, query = path.partition("?")
+    if not separator:
+        return path
+    params = (param.partition("=") for param in query.split("&"))
+    hidden = "&".join(f"{key}=[redacted]" if eq else key for key, eq, _ in params)
+    return f"{base}?{hidden}"
+
+
+def event_fact(row: dict) -> dict:
+    """One event row as shown to the model (attacker-controlled fields sanitised and capped)."""
+    return {
+        "id": row["id"],
+        "timestamp": format_timestamp(row["timestamp"]),
+        "event_type": row["event_type"],
+        "username": sanitize_text(row["username"], MAX_USERNAME_CHARS),
+        "path": sanitize_text(redact_query(row["path"]), MAX_PATH_CHARS),
+        "status_code": row["status_code"],
+        "user_agent": sanitize_text(row["user_agent"], MAX_USER_AGENT_CHARS),
+    }
+
+
+def build_facts(detection: Detection, rows: list[dict] | None = None) -> dict:
+    """The facts payload of one detection, as a JSON-serialisable dict.
+
+    `rows` lets a caller that already loaded the events avoid a second query."""
+    if rows is None:
+        rows = detection_event_rows(detection)  # 1 query
+    events = [event_fact(row) for row in rows[:MAX_FACT_EVENTS]]
     return {
         "detection": {
             "id": detection.id,

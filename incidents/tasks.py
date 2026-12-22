@@ -6,6 +6,7 @@ from celery import shared_task
 
 from llm.registry import get_client
 
+from .agent.service import run_agent_briefing
 from .briefing_pipeline import create_briefing, run_briefing
 from .models import Briefing, Detection, LogSource
 from .services import detect_source, parse_source
@@ -61,12 +62,16 @@ def run_detection(source_id: int) -> int:
 
 @shared_task
 def generate_briefing(
-    detection_id: int, provider: str | None = None, briefing_id: int | None = None
+    detection_id: int,
+    provider: str | None = None,
+    briefing_id: int | None = None,
+    mode: str = Briefing.Mode.PIPELINE,
 ) -> int | None:
     """Write and verify the briefing of one detection. Returns the Briefing id.
 
     `briefing_id` is given by the web view, which creates the `pending` row first so it can
     redirect to its page at once. Without it, the task creates the row itself.
+    `mode` is "pipeline" (one prompt) or "agent" (tool investigation, hand-written loop).
     Every failure ends as a visible `failed` status; the task itself does not crash.
     """
     provider = provider or "ollama"
@@ -83,7 +88,11 @@ def generate_briefing(
             return briefing.pk  # already processed (task delivered twice): do nothing
 
     try:
-        run_briefing(briefing, get_client(provider))
+        client = get_client(provider)
+        if mode == Briefing.Mode.AGENT:
+            run_agent_briefing(briefing, client)
+        else:
+            run_briefing(briefing, client)
     except Exception as exc:  # noqa: BLE001 - never leave a briefing "pending" forever
         logger.exception("Briefing %s failed", briefing.pk)
         Briefing.objects.filter(pk=briefing.pk).update(

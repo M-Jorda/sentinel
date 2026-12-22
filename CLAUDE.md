@@ -48,7 +48,7 @@ forms, URLs, templates, CSS/SCSS, JS charts, the synthetic data generator, the n
 - `pydantic` v2 for LLM output schemas, `httpx` for HTTP
 - `pytest` + `pytest-django`, `ruff` for lint and format
 - Frontend: Django templates, vanilla JS, Chart.js, SCSS (django-sass-processor or a simple sass build)
-- No LangChain/LangGraph for now: I want to understand the loop by writing it plainly first.
+- LangGraph is allowed for the investigation agent (step 1), but the loop is written by hand first (`incidents/agent/loop.py`) and LangGraph is compared against it. No LangChain.
 
 ## Security principles (the domain is security, act like it)
 - **Log content is untrusted input.** An attacker controls SSH usernames and HTTP user-agents.

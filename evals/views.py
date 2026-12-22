@@ -43,6 +43,7 @@ def display_summary(summary: dict) -> dict[str, str]:
         "n_judged": str(summary["n_judged"]),
         "latency_p50_ms": _ms(summary["latency_p50_ms"]),
         "latency_p95_ms": _ms(summary["latency_p95_ms"]),
+        "avg_steps": _num(summary.get("avg_steps")),  # runs saved before this metric lack it
         "avg_input_tokens": _num(summary["avg_input_tokens"], 0),
         "avg_output_tokens": _num(summary["avg_output_tokens"], 0),
     }
@@ -106,8 +107,14 @@ def build_charts(runs: list[EvalRun], summaries: list[dict]) -> list[dict]:
             ],
         },
         {
+            "id": "steps",
+            "title": "Average LLM calls per case (1 = pipeline)",
+            "labels": labels,
+            "datasets": [{"label": "Calls", "data": column("avg_steps", _rounded)}],
+        },
+        {
             "id": "tokens",
-            "title": "Average tokens per call",
+            "title": "Average tokens per case (all the LLM calls of the case)",
             "labels": labels,
             "datasets": [
                 {"label": "Input", "data": column("avg_input_tokens", _rounded)},

@@ -19,6 +19,10 @@
 <form method="post" action="{% url 'briefing_create' detection.pk %}" class="inline-form">
   {% csrf_token %}
   {{ briefing_form.provider }}
+  <select name="mode" aria-label="Briefing mode">
+    <option value="pipeline">Pipeline (one prompt)</option>
+    <option value="agent">Agent (investigates with tools)</option>
+  </select>
   <button type="submit">Generate briefing</button>
 </form>
 {% if briefings %}
@@ -26,7 +30,7 @@
   {% for b in briefings %}
   <li><a href="{% url 'briefing_detail' b.pk %}">Briefing #{{ b.pk }}</a>
     <span class="badge status-{{ b.status }}">{{ b.get_status_display }}</span>
-    <span class="muted">{{ b.provider }} {{ b.created_at|date:"Y-m-d H:i" }}</span></li>
+    <span class="muted">{{ b.provider }} {{ b.mode }} {{ b.created_at|date:"Y-m-d H:i" }}</span></li>
   {% endfor %}
 </ul>
 {% endif %}

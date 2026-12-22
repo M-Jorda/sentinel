@@ -8,14 +8,15 @@
 {% block content %}
 <h1>Compare runs</h1>
 <table>
-  <thead><tr><th>Run</th><th>Model</th><th>Judge</th>{% include "evals/_summary_head.html" %}</tr></thead>
+  <thead><tr><th>Run</th><th>Model</th><th>Mode</th><th>Judge</th>{% include "evals/_summary_head.html" %}</tr></thead>
   <tbody>
     {% for run, s in rows %}
     <tr>
       <td><a href="{% url 'eval_run_detail' run.pk %}">#{{ run.pk }}</a></td>
       <td class="wrap">{{ run.provider }} / {{ run.model }}</td>
+      <td>{{ run.get_mode_display }}</td>
       <td class="wrap">{% if run.judge_model %}{{ run.judge_provider }} / {{ run.judge_model }}{% else %}-{% endif %}</td>
-      {% if s %}{% include "evals/_summary_cells.html" %}{% else %}<td colspan="8" class="muted">No summary.</td>{% endif %}
+      {% if s %}{% include "evals/_summary_cells.html" %}{% else %}<td colspan="9" class="muted">No summary.</td>{% endif %}
     </tr>
     {% endfor %}
   </tbody>

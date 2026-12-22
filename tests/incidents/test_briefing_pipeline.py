@@ -6,6 +6,7 @@ import pytest
 
 from incidents import tasks
 from incidents.briefing_pipeline import MAX_ATTEMPTS, create_briefing, run_briefing
+from incidents.briefing_prompt import PROMPT_VERSION
 from incidents.models import Briefing
 
 pytestmark = pytest.mark.django_db
@@ -29,7 +30,7 @@ def test_first_attempt_ok_is_verified_with_one_attempt(env, good, fake_client):
     assert len(client.calls) == 1
     assert briefing.final_output["summary"] == good["summary"]
     assert briefing.model == "fake-model"
-    assert briefing.prompt_version == "briefing-v1"
+    assert briefing.prompt_version == PROMPT_VERSION
     # The exact prompt is stored: system part, then the delimited data message.
     assert "--- user message ---\n<data>" in briefing.prompt
 

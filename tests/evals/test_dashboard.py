@@ -191,7 +191,7 @@ def test_chart_data_is_json_script_and_matches_the_table(logged_client, two_runs
     assert charts["judge"]["datasets"][0]["data"] == [3.0, 5.0]
     assert charts["latency"]["datasets"][0]["data"] == [200, 50]  # p50
     assert charts["tokens"]["datasets"][1]["data"] == [5.0, 5.0]  # output tokens
-    assert set(charts) == {"rates", "invented", "judge", "latency", "tokens"}
+    assert set(charts) == {"rates", "invented", "judge", "latency", "steps", "tokens"}
 
 
 def test_chart_js_comes_from_our_static_files_not_a_cdn(logged_client, two_runs):

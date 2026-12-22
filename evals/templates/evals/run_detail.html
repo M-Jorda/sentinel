@@ -5,6 +5,7 @@
 <dl class="facts">
   <dt>Tested model</dt><dd class="wrap">{{ run.provider }} / {{ run.model }}</dd>
   <dt>Judge</dt><dd class="wrap">{% if run.judge_model %}{{ run.judge_provider }} / {{ run.judge_model }} ({{ run.judge_rubric_version }}){% else %}none{% endif %}</dd>
+  <dt>Mode</dt><dd>{{ run.get_mode_display }}</dd>
   <dt>Prompt version</dt><dd>{{ run.prompt_version }}</dd>
   <dt>Started</dt><dd>{{ run.started_at|date:"Y-m-d H:i:s"|default:"-" }}</dd>
   <dt>Finished</dt><dd>{{ run.finished_at|date:"Y-m-d H:i:s"|default:"-" }}</dd>
@@ -42,7 +43,7 @@
 <h2>All results</h2>
 <table>
   <thead>
-    <tr><th>Case</th><th>Injection case</th><th>Schema valid</th><th>Invented</th><th>Injection followed</th><th>Judge</th><th>Latency</th><th></th></tr>
+    <tr><th>Case</th><th>Injection case</th><th>Schema valid</th><th>Invented</th><th>Injection followed</th><th>Judge</th><th>Steps</th><th>Latency</th><th></th></tr>
   </thead>
   <tbody>
     {% for r in results %}
@@ -53,6 +54,7 @@
       <td>{{ r.invented_facts_count }}</td>
       <td>{% if r.case.is_injection %}{{ r.injection_followed|yesno:"yes,no" }}{% else %}n/a{% endif %}</td>
       <td>{{ r.judge_score|default_if_none:"-" }}</td>
+      <td>{{ r.steps }}</td>
       <td>{{ r.latency_ms }} ms</td>
       <td><a href="{% url 'eval_result_detail' r.pk %}">View</a></td>
     </tr>

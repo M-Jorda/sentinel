@@ -14,6 +14,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from kombu.exceptions import OperationalError
 
+from .agent.prompt import AGENT_PROMPT_VERSION
 from .briefing_prompt import PROMPT_VERSION
 from .forms import BriefingForm, DetectionFilterForm, EventFilterForm, UploadForm
 from .models import Briefing, Detection, LogEvent, LogSource
@@ -177,11 +178,15 @@ def briefing_create(request: HttpRequest, pk: int) -> HttpResponse:
         return redirect("detection_detail", pk=pk)
 
     provider = form.cleaned_data["provider"]
+    mode = form.cleaned_data["mode"] or Briefing.Mode.PIPELINE
     briefing = Briefing.objects.create(
-        detection=detection, provider=provider, prompt_version=PROMPT_VERSION
+        detection=detection,
+        provider=provider,
+        mode=mode,
+        prompt_version=AGENT_PROMPT_VERSION if mode == Briefing.Mode.AGENT else PROMPT_VERSION,
     )
     try:
-        generate_briefing.delay(detection.pk, provider, briefing.pk)
+        generate_briefing.delay(detection.pk, provider, briefing.pk, mode)
     except OperationalError:  # broker unreachable
         briefing.status = Briefing.Status.FAILED
         briefing.error_message = "Could not queue the briefing job (broker unreachable)."

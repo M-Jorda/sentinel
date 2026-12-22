@@ -156,8 +156,13 @@ class Briefing(models.Model):
         REJECTED = "rejected", "Rejected"
         FAILED = "failed", "Failed"  # infrastructure problem (LLM unreachable...), not a verdict
 
+    class Mode(models.TextChoices):
+        PIPELINE = "pipeline", "Pipeline"  # one prompt with all the facts
+        AGENT = "agent", "Agent"  # the model investigates with tools first
+
     detection = models.ForeignKey(Detection, on_delete=models.CASCADE, related_name="briefings")
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
+    mode = models.CharField(max_length=10, choices=Mode.choices, default=Mode.PIPELINE)
     provider = models.CharField(max_length=20)
     model = models.CharField(max_length=100, blank=True)  # filled when the client is built
     prompt_version = models.CharField(max_length=30)
@@ -186,6 +191,8 @@ class BriefingAttempt(models.Model):
     schema_valid = models.BooleanField()
     # List of dicts (VerificationError.to_dict()); a schema failure is stored as one error.
     verification_errors = models.JSONField(default=list)
+    # Agent mode only: {"name", "args", "result"} for a tool-call turn, None for a final answer.
+    tool_call = models.JSONField(null=True, blank=True)
     latency_ms = models.PositiveIntegerField(default=0)
     input_tokens = models.PositiveIntegerField(null=True, blank=True)
     output_tokens = models.PositiveIntegerField(null=True, blank=True)

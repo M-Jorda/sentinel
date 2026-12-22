@@ -2,7 +2,7 @@
 
 from django.core.management.base import BaseCommand, CommandError
 
-from evals.models import EvalCase
+from evals.models import EvalCase, EvalRun
 from evals.runner import create_run, default_judge, execute_run
 from evals.tasks import run_eval
 from llm.registry import PROVIDERS
@@ -19,6 +19,12 @@ class Command(BaseCommand):
         parser.add_argument("--model", default="", help="Default: the provider's model setting.")
         parser.add_argument("--judge-provider", choices=PROVIDERS, default="")
         parser.add_argument("--judge-model", default="")
+        parser.add_argument(
+            "--mode",
+            choices=EvalRun.Mode.values,
+            default=EvalRun.Mode.PIPELINE,
+            help="pipeline: one call with all the facts; agent: the model uses tools first.",
+        )
         parser.add_argument("--no-judge", action="store_true", help="Ignore EVAL_JUDGE_* defaults.")
         parser.add_argument("--cases", nargs="+", metavar="NAME", help="Only these case names.")
         parser.add_argument(
@@ -42,7 +48,9 @@ class Command(BaseCommand):
             raise CommandError("No cases. Run `manage.py build_eval_cases` first.")
 
         try:
-            run = create_run(options["provider"], options["model"], judge_provider, judge_model)
+            run = create_run(
+                options["provider"], options["model"], judge_provider, judge_model, options["mode"]
+            )
         except ValueError as exc:  # unknown / disabled provider, or judge == tested model
             raise CommandError(str(exc)) from exc
 
@@ -52,7 +60,7 @@ class Command(BaseCommand):
             return
 
         run = execute_run(run, case_ids)
-        self.stdout.write(f"run #{run.id} {run.status} ({run.provider}/{run.model})")
+        self.stdout.write(f"run #{run.id} {run.status} ({run.provider}/{run.model}, {run.mode})")
         if run.error_message:
             raise CommandError(run.error_message)
         for name, value in run.aggregate.items():

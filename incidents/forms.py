@@ -6,7 +6,7 @@ from django import forms
 from django.conf import settings
 from django.core.exceptions import ValidationError
 
-from .models import Detection, LogEvent, LogSource
+from .models import Briefing, Detection, LogEvent, LogSource
 
 ALLOWED_EXTENSIONS = {".log", ".txt"}
 BINARY_SNIFF_BYTES = 4096
@@ -89,9 +89,11 @@ class DetectionFilterForm(forms.Form):
 
 
 class BriefingForm(forms.Form):
-    """Choose which enabled LLM provider writes the briefing."""
+    """Choose which enabled LLM provider writes the briefing, and how (pipeline or agent)."""
 
     provider = forms.ChoiceField()
+    # Optional: a POST without "mode" keeps the plain pipeline (the previous behaviour).
+    mode = forms.ChoiceField(choices=Briefing.Mode.choices, required=False)
 
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)

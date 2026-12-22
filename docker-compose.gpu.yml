@@ -1,12 +1,10 @@
 # Optional override: gives the Ollama container access to an NVIDIA GPU.
-# Used by `make up GPU=1`. Requires the NVIDIA Container Toolkit
-# (included with Docker Desktop on WSL2).
+# Used by `make up GPU=1`. Requires the NVIDIA Container Toolkit, which creates the CDI
+# device `nvidia.com/gpu=all` (check with `nvidia-ctk cdi list`).
+#
+# CDI (a device name) is used instead of `deploy.resources.reservations.devices`, because
+# with Docker 29 the latter fails with "AMD CDI spec not found" on an NVIDIA machine.
 services:
   ollama:
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
+    devices:
+      - nvidia.com/gpu=all
