@@ -288,7 +288,6 @@ are not comparable between the two tables. The hardware is not stored with a run
   are benchmark runs, which skip verification).
 - Anthropic and Gemini clients: **implemented and tested with mocks only, never run against the real
   APIs** (no keys).
-- The GitHub Actions workflow (including gitleaks) was not run here.
 
 ## Security design
 
@@ -306,7 +305,8 @@ are not comparable between the two tables. The hardware is not stored with a run
   placeholders only. `DEBUG` is off unless `DJANGO_DEBUG` is set. `DJANGO_HTTPS=true` turns on secure
   cookies, SSL redirect and HSTS (tested); the session cookie is always `HttpOnly`, and session and CSRF
   cookies are `SameSite=Lax`.
-- **CI.** ruff, pytest, bandit, gitleaks (workflow written, not run locally).
+- **CI.** ruff, pytest, bandit, gitleaks in GitHub Actions; all three jobs passed on the public
+  repository (2026-12-22).
 
 ## Known limits
 
